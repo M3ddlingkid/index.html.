@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07100c">
+  <link rel="icon" href="data:,">
+  <title>Empire AI — Kingdom Command</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07100c;--panel:#0d1913;--panel2:#12241b;--line:#1f3d2d;--muted:#86b79b;--text:#e3f8ea;--green:#39ff7a;--gold:#ffcf4d;--red:#ff6b6b}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:1200px;margin:auto;padding:18px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}
+    h1,h2,h3,p{margin-top:0}h1{font-size:20px;margin-bottom:0}h2{font-size:18px}h3{font-size:15px}
+    .brand{display:flex;align-items:center;gap:12px}.crest{display:grid;place-items:center;width:42px;height:42px;border:1px solid #2a5a40;border-radius:10px;color:var(--green);font-size:22px}
+    .eyebrow,.muted,.small{color:var(--muted)}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.14em}
+    .status,.tag,.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:11px;color:var(--gold)}
+    .hero{margin:16px 0;padding:18px;border:1px solid #28543a;border-radius:14px;background:linear-gradient(115deg,#173c2c,#102b21 65%,#263b31)}
+    .hero h2{margin:5px 0;color:#fff}.hero p{max-width:780px;margin-bottom:0;color:#d4e7d8}
+    .metrics,.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.card,.metric{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px}
+    .metric small{display:block;color:var(--muted)}.metric strong{font-size:22px;color:#fff}
+    .nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow:auto;padding:10px 0;background:#07100cf2}
+    .nav button,.btn{border:1px solid #2a5a40;border-radius:9px;background:var(--panel2);color:var(--text);padding:8px 11px;white-space:nowrap}
+    .nav button.active,.primary{background:var(--green)!important;color:#04140a!important;border-color:var(--green)!important}
+    .view[hidden]{display:none}.view{padding:8px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .list{display:grid;gap:8px}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:12px;color:var(--muted)}
+    input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:#08130e;color:var(--text)}
+    textarea{min-height:80px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.notice{padding:10px 12px;border-left:3px solid var(--gold);background:#122019;border-radius:7px;color:#cde1d2}
+    .status-good{color:var(--green)}.status-bad{color:var(--red)}.person,.task,.entry{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+    .task p,.person p{margin:4px 0;color:var(--muted);font-size:13px}.bar{height:7px;background:#10241a;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+    #map{width:100%;height:330px;border:1px solid var(--line);border-radius:12px;background:#050b08}
+    .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:none;padding:10px 14px;border-radius:9px;background:var(--green);color:#04140a}
+    footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+    @media(max-width:700px){.wrap{padding:12px}.metrics,.grid,.two{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics .metric:last-child{grid-column:1/-1}.hero{padding:14px}.status{font-size:9px}}
+    @media(max-width:440px){.grid,.two{grid-template-columns:1fr}.top-status{display:none}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand"><div class="crest" aria-hidden="true">♜</div><div><div class="eyebrow">Empire AI · Organisational operating system</div><h1>Kingdom Command</h1></div></div>
+      <span class="status top-status">LOCAL WORKSPACE</span>
+    </header>
+    <section class="hero"><div class="eyebrow">The kingdom is an organisation, not a chatbot</div><h2>A workforce that can think operationally, organise itself and ask for what it needs.</h2><p>Organise role records, tasks, product research and real financial records in one local workspace. No live integrations are connected.</p></section>
+    <section class="metrics" aria-label="Workspace summary">
+      <div class="metric"><small>Workforce roles</small><strong id="agentCount">6</strong></div>
+      <div class="metric"><small>Open tasks</small><strong id="taskCount">0</strong></div>
+      <div class="metric"><small>Real income</small><strong id="incomeCount">£0.00</strong></div>
+      <div class="metric"><small>Live integrations</small><strong>0</strong></div>
+    </section>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="active" data-view="station">Station</button><button data-view="people">People</button><button data-view="work">Work board</button><button data-view="products">Product lab</button><button data-view="ledger">Real ledger</button><button data-view="steps">Next steps</button>
+    </nav>
+    <section class="view" id="station">
+      <div class="row"><div><h2>Kingdom station</h2><p class="muted">A local simulation, not live autonomous workers.</p></div><button class="btn" id="simToggle">Pause simulation</button></div>
+      <canvas id="map" aria-label="Animated overview of the kingdom map"></canvas>
+      <div class="grid" style="margin-top:10px" id="cityCards"></div>
+      <p class="small">Simulated agents and financial activity are for demonstration only. Real financial entries are kept separately in the ledger.</p>
+    </section>
+    <section class="view" id="people" hidden>
+      <h2>People & team directory</h2><p class="muted">These are role definitions, not active AI agents.</p><div class="grid" id="peopleList"></div>
+    </section>
+    <section class="view" id="work" hidden>
+      <div class="row"><div><h2>Work board</h2><p class="muted">Tasks and status are saved in this browser.</p></div><button class="btn primary" id="newTask">＋ Create task</button></div>
+      <form class="card" id="taskForm" hidden><label class="field">Task<input id="taskTitle" required maxlength="120" placeholder="Verify supplier credentials"></label><label class="field">Owner<select id="taskOwner"></select></label><label class="field">Definition of done<textarea id="taskDone" required maxlength="500"></textarea></label><div class="actions"><button class="btn primary">Create assignment</button><button class="btn" type="button" id="cancelTask">Cancel</button></div></form>
+      <div class="list" id="taskList"></div>
+    </section>
+    <section class="view" id="products" hidden>
+      <h2>Product qualification lab</h2><div class="notice">A research gate only—not permission to buy stock or publish a listing. Figures are estimates, not forecasts.</div>
+      <div class="card"><label class="field">Product idea<input id="productName" maxlength="100" placeholder="e.g. bamboo desk organiser"></label><div class="grid two"><label class="field">Monthly market sales<input id="sales" type="number" min="0" value="1200"></label><label class="field">Evidence<select id="evidence"><option value="verified">Verified sales data</option><option value="estimates">Two independent estimates</option><option value="weak">One estimate or unverified</option></select></label><label class="field">Selling price (£)<input id="price" type="number" min="0" step=".01" value="24.99"></label><label class="field">Total costs per sale (£)<input id="cost" type="number" min="0" step=".01" value="16"></label></div><div class="actions"><button class="btn primary" id="qualify">Check product</button></div><div id="productResult" class="notice" aria-live="polite">Enter evidence and numbers, then check the research gate.</div></div>
+    </section>
+    <section class="view" id="ledger" hidden>
+      <h2>Real ledger</h2><div class="notice">Record only money actually received or spent. Simulated agent money never goes here.</div>
+      <form class="card" id="ledgerForm"><div class="grid two"><label class="field">Type<select id="entryType"><option value="income">Income received</option><option value="cost">Cost paid</option></select></label><label class="field">Amount (£)<input id="entryAmount" type="number" min=".01" step=".01" required></label></div><label class="field">Note<input id="entryNote" maxlength="120" placeholder="Payout, invoice or receipt"></label><button class="btn primary">Add entry</button></form>
+      <div class="grid two" style="margin:10px 0"><div class="metric"><small>Real income</small><strong id="realIncome">£0.00</strong></div><div class="metric"><small>Real costs</small><strong id="realCosts">£0.00</strong></div></div><div class="list" id="ledgerList"></div>
+    </section>
+    <section class="view" id="steps" hidden>
+      <h2>My next steps</h2><div class="card"><div class="row"><b id="stepsCount"></b><span class="small">Saved on this device</span></div><div class="bar"><i id="stepsBar" style="width:0"></i></div><div id="stepsList"></div><p class="notice">Nothing here spends money or connects an account until you do it yourself.</p></div>
+    </section>
+    <footer>Empire AI · Single-file local application. Data is saved in this browser on this device. This workspace is not connected to live AI agents, a database, marketplace, supplier, store or payment account.</footer>
+  </main><div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      "use strict";
+      const KEY = "empire-ai-workspace";
+      const roles = [
+        ["The King","Executive","Strategy, governance and final review."],
+        ["Discovery Governor","Discovery","Research priorities and evidence quality."],
+        ["Supply Governor","Supply","Supplier verification, quality and landed costs."],
+        ["Commerce Governor","Commerce","Store operations, listings and compliance."],
+        ["Creative Governor","Creative","Brand identity and creative production."],
+        ["Treasury Governor","Treasury","Cash control, reconciliation and reporting."]
+      ];
+      const cities = ["Discovery","Supply","Commerce","Creative","Growth","Treasury"];
+      const steps = ["Review the role directory and define the first priority.","Add a task with a clear definition of done.","Verify a product idea with independent evidence.","Record real income and costs with supporting notes.","Review the results before making a financial commitment."];
+      const $ = id => document.getElementById(id);
+      const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      let state;
+      try {
+        state = JSON.parse(localStorage.getItem(KEY)) || {};
+      } catch (error) {
+        state = {};
+      }
+      state.tasks = Array.isArray(state.tasks) ? state.tasks : [];
+      state.ledger = Array.isArray(state.ledger) ? state.ledger : [];
+      state.steps = Array.isArray(state.steps) ? state.steps : [];
+      let running = true;
+      function persist() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch (error) {
+          toast("Could not save: browser storage is unavailable or full.");
+        }
+        render();
+      }
+      function toast(message) {
+        $("toast").textContent = message;
+        $("toast").style.display = "block";
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => $("toast").style.display = "none", 2400);
+      }
+      function money(value) {
+        return new Intl.NumberFormat("en-GB", {style:"currency",currency:"GBP"}).format(value);
+      }
+      function render() {
+        const income = state.ledger.filter(x => x.type === "income").reduce((s,x) => s + x.amount, 0);
+        const costs = state.ledger.filter(x => x.type === "cost").reduce((s,x) => s + x.amount, 0);
+        $("agentCount").textContent = roles.length;
+        $("taskCount").textContent = state.tasks.filter(x => x.status !== "Done").length;
+        $("incomeCount").textContent = money(income);
+        $("realIncome").textContent = money(income);
+        $("realCosts").textContent = money(costs);
+        $("peopleList").innerHTML = roles.map(([name,city,mission]) => `<article class="person"><h3>${escapeHtml(name)}</h3><span class="tag">${escapeHtml(city)}</span><p>${escapeHtml(mission)}</p><span class="small">Role template · Not an active agent</span></article>`).join("");
+        $("taskList").innerHTML = state.tasks.length ? state.tasks.map((task,index) => `<article class="task"><div class="row"><b>${escapeHtml(task.title)}</b><select aria-label="Task status" data-status="${index}">${["Not started","In progress","Blocked","Done"].map(s => `<option${task.status === s ? " selected" : ""}>${s}</option>`).join("")}</select></div><p>${escapeHtml(task.owner)} · ${escapeHtml(task.done)}</p><button class="btn" data-remove="${index}">Remove</button></article>`).join("") : '<div class="notice">No tasks yet. Create one to get started.</div>';
+        $("ledgerList").innerHTML = state.ledger.length ? state.ledger.slice().reverse().map(entry => `<article class="entry row"><span>${new Date(entry.at).toLocaleDateString("en-GB")} · ${escapeHtml(entry.type)} · ${escapeHtml(entry.note || "")}</span><b>${money(entry.amount)}</b></article>`).join("") : '<div class="notice">No real entries yet.</div>';
+        const done = steps.filter((_,i) => state.steps[i]).length;
+        $("stepsCount").textContent = `${done} of ${steps.length} done`;
+        $("stepsBar").style.width = `${done / steps.length * 100}%`;
+        $("stepsList").innerHTML = steps.map((text,i) => `<label class="field"><span><input type="checkbox" data-step="${i}"${state.steps[i] ? " checked" : ""} style="width:auto;margin-right:8px">${escapeHtml(text)}</span></label>`).join("");
+        $("cityCards").innerHTML = cities.map((city,i) => `<article class="card"><b>${["⌕","⚒","▣","✧","↗","◈"][i]} ${city} City</b><p class="small">${["Market intelligence and trends","Suppliers and fulfilment","Stores and listings","Brand and creative","Marketing and retention","Cashflow and risk"][i]}</p></article>`).join("");
+      }
+      document.querySelector(".nav").addEventListener("click", event => {
+        const button = event.target.closest("[data-view]");
+        if (!button) return;
+        document.querySelectorAll(".nav button").forEach(item => item.classList.toggle("active", item === button));
+        document.querySelectorAll(".view").forEach(view => view.hidden = view.id !== button.dataset.view);
+      });
+      $("taskOwner").innerHTML = roles.slice(1).map(([name]) => `<option>${escapeHtml(name)}</option>`).join("");
+      $("newTask").onclick = () => { $("taskForm").hidden = false; $("taskTitle").focus(); };
+      $("cancelTask").onclick = () => { $("taskForm").hidden = true; };
+      $("taskForm").onsubmit = event => {
+        event.preventDefault();
+        state.tasks.push({title:$("taskTitle").value.trim(),owner:$("taskOwner").value,done:$("taskDone").value.trim(),status:"Not started"});
+        event.target.reset(); event.target.hidden = true; persist(); toast("Task added to the local work board.");
+      };
+      $("taskList").addEventListener("change", event => {
+        const index = Number(event.target.dataset.status);
+        if (!Number.isInteger(index) || !state.tasks[index]) return;
+        state.tasks[index].status = event.target.value; persist();
+      });
+      $("taskList").addEventListener("click", event => {
+        const index = Number(event.target.dataset.remove);
+        if (!Number.isInteger(index) || !state.tasks[index]) return;
+        state.tasks.splice(index,1); persist(); toast("Task removed.");
+      });
+      $("ledgerForm").onsubmit = event => {
+        event.preventDefault();
+        const amount = Number($("entryAmount").value);
+        if (!Number.isFinite(amount) || amount <= 0) { toast("Enter an amount above £0."); return; }
+        state.ledger.push({type:$("entryType").value,amount:Math.round(amount * 100) / 100,note:$("entryNote").value.trim(),at:Date.now()});
+        event.target.reset(); persist(); toast("Real ledger entry saved on this device.");
+      };
+      $("stepsList").addEventListener("change", event => {
+        const index = Number(event.target.dataset.step);
+        if (!Number.isInteger(index) || index < 0 || index >= steps.length) return;
+        state.steps[index] = event.target.checked; persist();
+      });
+      $("qualify").onclick = () => {
+        const sales = Number($("sales").value), price = Number($("price").value), cost = Number($("cost").value);
+        const issues = [];
+        if (!Number.isFinite(sales) || sales < 1000) issues.push("monthly sales evidence is below 1,000");
+        if ($("evidence").value === "weak") issues.push("evidence is too weak");
+        if (!Number.isFinite(price) || !Number.isFinite(cost) || price <= cost) issues.push("estimated contribution is not positive");
+        const result = $("productResult");
+        result.innerHTML = issues.length ? `<b class="status-bad">NOT QUALIFIED</b><br>${issues.map(escapeHtml).join("<br>")}` : `<b class="status-good">RESEARCH GATE PASSED</b><br>Estimated contribution before other costs: ${money(price-cost)}. This is not purchasing or publishing approval.`;
+      };
+      $("simToggle").onclick = event => {
+        running = !running;
+        event.currentTarget.textContent = running ? "Pause simulation" : "Resume simulation";
+        draw();
+      };
+      function draw() {
+        const canvas = $("map"), rect = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1,2);
+        canvas.width = Math.max(1,Math.round(rect.width*dpr)); canvas.height = Math.max(1,Math.round(rect.height*dpr));
+        const ctx = canvas.getContext("2d"); ctx.scale(dpr,dpr);
+        const w=rect.width,h=rect.height; ctx.fillStyle="#050b08";ctx.fillRect(0,0,w,h);
+        ctx.strokeStyle="#18472b";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.5,h*.18);ctx.lineTo(w*.5,h*.78);ctx.moveTo(w*.18,h*.47);ctx.lineTo(w*.82,h*.47);ctx.stroke();
+        const points=[[.18,.3],[.82,.3],[.18,.62],[.82,.62],[.36,.82],[.64,.82]];
+        cities.forEach((name,i)=>{const [x,y]=points[i];ctx.fillStyle="#10241a";ctx.strokeStyle=["#39ff7a","#38bdf8","#a78bfa","#fb923c","#f472b6","#ffcf4d"][i];ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(w*x-48,h*y-24,96,48,9);ctx.fill();ctx.stroke();ctx.fillStyle="#e3f8ea";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText(name,w*x,h*y+4)});
+        if(running){requestAnimationFrame(draw)}
+      }
+      const observer = new ResizeObserver(draw); observer.observe($("map"));
+      render(); draw();
+    })();
+  </script>
+</body>
+</html>
