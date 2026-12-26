@@ -196,9 +196,44 @@
     if(window.liveUI)window.liveUI();
   }
 
+  const marketingNav=document.createElement("button");
+  marketingNav.dataset.view="marketing";
+  marketingNav.textContent="Marketing & blog";
+  $("nav").append(marketingNav);
+  $("etsy").querySelector(".etsy-controls").insertAdjacentHTML("beforebegin",`<div class="panel"><b>Free image references</b><p class="small">Browse reference images for colours, poses and subjects. These search results are inspiration only; check each item's licence and make your own original print artwork.</p><div class="fields"><label class="field full">Reference search<input id="esReferenceQuery" maxlength="100" placeholder="e.g. fox spirit, vintage flowers, retro clothing"></label></div><div class="actions"><a class="btn" id="esOpenverse" href="https://openverse.org/" target="_blank" rel="noopener noreferrer">Search Openverse</a><a class="btn" id="esWikimedia" href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Search Wikimedia Commons</a></div></div>`);
+  const updateEtsyReferenceLinks=()=>{
+    const query=$("esReferenceQuery").value.trim()||"original illustration design inspiration";
+    $("esOpenverse").href="https://openverse.org/search/image?"+new URLSearchParams({q:query});
+    $("esWikimedia").href="https://commons.wikimedia.org/w/index.php?"+new URLSearchParams({search:query,title:"Special:MediaSearch",type:"image"});
+  };
+  $("esReferenceQuery").addEventListener("input",updateEtsyReferenceLinks);
+  updateEtsyReferenceLinks();
+  $("etsy").insertAdjacentHTML("afterend",`<section class="view hidden" id="marketing">
+    <h2>Marketing desk · drafts only</h2>
+    <div class="notice">Prepare social posts and version-update blog drafts from your own notes. Nothing is published, sent, or advertised automatically; connect no social accounts here.</div>
+    <div class="panel"><b>Reference images for inspiration</b>
+      <p class="small">Browse openly licensed reference images to research colours, poses and subjects. References are not your product artwork: check each image's licence and create your own original design rather than printing or tracing someone else's work.</p>
+      <div class="fields"><label class="field full">Search topic<input id="mkImageQuery" maxlength="100" placeholder="e.g. fox spirit, retro streetwear, botanical illustration"></label></div>
+      <div class="actions"><a class="btn" id="mkOpenverse" href="https://openverse.org/" target="_blank" rel="noopener noreferrer">Search Openverse</a><a class="btn" id="mkWikimedia" href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Search Wikimedia Commons</a></div>
+      <p class="small">Openverse and Wikimedia Commons index work with different licences. Review the licence, attribution and commercial-use terms on the individual item before using any asset.</p>
+    </div>
+    <div class="panel"><b>Set aside an ad budget</b>
+      <div class="fields"><label class="field">Planned monthly advertising budget (£)<input id="mkBudget" type="number" min="0" max="5000" step="1" value="0"></label><div class="field actions"><button class="btn" id="mkSaveBudget">Save plan</button></div></div>
+      <p id="mkBudgetStatus" class="small" role="status" aria-live="polite">£0 planned. This is a note only; no funds are reserved, transferred, or spent.</p>
+    </div>
+    <div class="panel"><b>Version update and discovery notes</b>
+      <div class="fields"><label class="field">Update or version title<input id="mkTitle" maxlength="100" placeholder="e.g. Etsy artwork studio refresh"></label><label class="field full">What changed or was discovered?<textarea id="mkChange" rows="4" maxlength="1200" placeholder="Describe the actual feature, fix, research finding, or lesson. Avoid claims you have not verified."></textarea></label><label class="field full">Benefits for customers/readers<textarea id="mkBenefit" rows="3" maxlength="800" placeholder="Explain what users can now do more easily, what is improved, and any limits they should know."></textarea></label><label class="field">Who is this for?<input id="mkAudience" maxlength="100" value="Independent creators and small shops"></label></div>
+      <div class="actions"><button class="btn primary" id="mkDraft">Prepare social and blog drafts</button><button class="btn" id="mkSaveDrafts">Save drafts locally</button></div>
+      <p id="mkStatus" class="small" role="status" aria-live="polite">Drafts stay in this browser until you choose what to publish.</p>
+    </div>
+    <div class="panel"><b>Social post drafts</b><div class="fields"><label class="field">Instagram / Facebook<textarea id="mkSocial" rows="6"></textarea><button class="btn" id="mkCopySocial" type="button">Copy social draft</button></label><label class="field">Pinterest description<textarea id="mkPin" rows="6"></textarea></label></div></div>
+    <div class="panel"><b>Blog article draft</b><label class="field">Title<input id="mkBlogTitle"></label><label class="field">Article<textarea id="mkBlog" rows="14"></textarea><button class="btn" id="mkCopyBlog" type="button">Copy blog draft</button></label></div>
+    <div class="panel"><b>Saved draft history</b><div id="mkHistory" class="list"></div></div>
+  </section>`);
+
   // Every workspace page is local-first; this grouped navigation is also keyboard accessible.
   const nav=$("nav"),navButtons=[...nav.querySelectorAll("[data-view]")],labels=Object.fromEntries(navButtons.map(b=>[b.dataset.view,b.textContent.trim()]));
-  const groups={station:["live","realm"],sell:["trends","etsy","suppliers","lab","fiverr","thumb"],money:["ledger","economics","treasury"],plan:["steps","roadmap"],more:["command","people","work","requests","reviews","products","audit"]};
+  const groups={station:["live","realm"],sell:["trends","etsy","suppliers","lab","fiverr","thumb","marketing"],money:["ledger","economics","treasury"],plan:["steps","roadmap"],more:["command","people","work","requests","reviews","products","audit"]};
   const groupFor=view=>Object.keys(groups).find(g=>groups[g].includes(view))||"more",lastView={};
   function showView(view) {
     const group=groupFor(view);
@@ -213,6 +248,110 @@
   $("gnav").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)showView(lastView[b.dataset.g]||groups[b.dataset.g][0]);});
   $("snav").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)showView(b.dataset.v);});
   nav.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)showView(b.dataset.view);});
+
+  const mkBudgetKey="empire-planned-ad-budget";
+  let plannedAdBudget=0,budgetStorageWarning=false;
+  try {
+    const saved=Number(localStorage.getItem(mkBudgetKey));
+    if(Number.isFinite(saved)&&saved>=0&&saved<=5000)plannedAdBudget=saved;
+  } catch {
+    budgetStorageWarning=true;
+  }
+  $("mkBudget").value=String(plannedAdBudget);
+  $("mkBudgetStatus").textContent=budgetStorageWarning?"Browser storage is unavailable; the planned ad budget will not persist.":`£${plannedAdBudget.toFixed(2)} planned per month. This is a note only; no funds are reserved, transferred, or spent.`;
+  $("mkSaveBudget").onclick=()=>{
+    const amount=Number($("mkBudget").value);
+    if(!Number.isFinite(amount)||amount<0||amount>5000){$("mkBudgetStatus").textContent="Enter a planned monthly amount from £0 to £5,000.";return;}
+    try {
+      plannedAdBudget=Math.round(amount*100)/100;
+      localStorage.setItem(mkBudgetKey,String(plannedAdBudget));
+      $("mkBudgetStatus").textContent=`£${plannedAdBudget.toFixed(2)} planned per month. This is a note only; no funds are reserved, transferred, or spent.`;
+    } catch(error) {
+      $("mkBudgetStatus").textContent="Could not save the plan in this browser.";
+    }
+  };
+  const updateReferenceLinks=()=>{
+    const query=$("mkImageQuery").value.trim()||"original illustration design inspiration";
+    $("mkOpenverse").href="https://openverse.org/search/image?"+new URLSearchParams({q:query});
+    $("mkWikimedia").href="https://commons.wikimedia.org/w/index.php?"+new URLSearchParams({search:query,title:"Special:MediaSearch",type:"image"});
+  };
+  $("mkImageQuery").addEventListener("input",updateReferenceLinks);
+  updateReferenceLinks();
+  function readMarketingDrafts(){
+    try {
+      const saved=JSON.parse(localStorage.getItem("empire-marketing-drafts")||"[]");
+      return Array.isArray(saved)?saved.filter(item=>item&&typeof item.id==="string"&&typeof item.title==="string").slice(-20):[];
+    } catch(error) {
+      $("mkStatus").textContent="Saved draft history could not be read; new drafts can still be created.";
+      return [];
+    }
+  }
+  function renderMarketingHistory(){
+    const drafts=readMarketingDrafts();
+    $("mkHistory").innerHTML=drafts.slice().reverse().map(draft=>`<article class="request"><div class="row"><b>${esc(draft.title)}</b><span class="small">${new Date(draft.savedAt).toLocaleDateString("en-GB")}</span></div><p class="small">${esc(draft.blogTitle)}</p><button class="btn" data-mk-restore="${esc(draft.id)}">Load draft</button></article>`).join("")||'<p class="small">No saved marketing drafts yet.</p>';
+  }
+  function createMarketingDraft(){
+    const title=$("mkTitle").value.trim(),change=$("mkChange").value.trim(),benefit=$("mkBenefit").value.trim(),audience=$("mkAudience").value.trim();
+    if(!title||!change||!benefit){$("mkStatus").textContent="Add a title, a real change/discovery, and its customer benefit before drafting.";return;}
+    const heading=title.replace(/[.!?]+$/,"");
+    $("mkSocial").value=`We’ve updated ${heading}.\n\n${change}\n\nWhy it matters: ${benefit}\n\nMade for ${audience}. We’re sharing what changed and what we learned—please check the product page for current features and limitations.\n\n#smallbusiness #independentmakers #productupdate`;
+    $("mkPin").value=`${heading} — ${benefit}\n\n${change}\n\nAn update for ${audience}. Review the latest details before making a decision.`;
+    $("mkBlogTitle").value=`${heading}: what changed and why`;
+    $("mkBlog").value=`# ${$("mkBlogTitle").value}\n\n## What prompted this update\n${change}\n\n## What changed\n${change}\n\n## What this means for ${audience.toLowerCase()}\n${benefit}\n\n## What to keep in mind\nThis update describes the current version and its intended benefits. Check the live product and relevant policies for current availability, pricing, and limitations. No results or sales outcomes are guaranteed.\n\n## What we’ll explore next\nWe’ll keep testing ideas, listening to feedback, and documenting verified discoveries.`;
+    $("mkStatus").textContent="Drafts prepared locally for review. Nothing has been posted or sent.";
+  }
+  $("mkDraft").onclick=createMarketingDraft;
+  $("mkSaveDrafts").onclick=()=>{
+    if(!$("mkTitle").value.trim()||!$("mkSocial").value.trim()||!$("mkBlog").value.trim()){
+      $("mkStatus").textContent="Prepare or write the drafts first, then save them locally.";
+      return;
+    }
+    const draft={
+      id:Date.now().toString(),
+      title:$("mkTitle").value.trim(),
+      blogTitle:$("mkBlogTitle").value.trim(),
+      social:$("mkSocial").value,
+      pin:$("mkPin").value,
+      blog:$("mkBlog").value,
+      savedAt:new Date().toISOString()
+    };
+    try {
+      const drafts=readMarketingDrafts();
+      drafts.push(draft);
+      localStorage.setItem("empire-marketing-drafts",JSON.stringify(drafts.slice(-20)));
+      renderMarketingHistory();
+      $("mkStatus").textContent="Drafts saved in this browser. Review and publish manually when ready.";
+    } catch(error) {
+      $("mkStatus").textContent="Could not save the drafts in this browser.";
+    }
+  };
+  $("mkHistory").addEventListener("click",event=>{
+    const button=event.target.closest("[data-mk-restore]");
+    if(!button)return;
+    const draft=readMarketingDrafts().find(item=>item.id===button.dataset.mkRestore);
+    if(!draft)return;
+    $("mkTitle").value=draft.title;
+    $("mkSocial").value=draft.social;
+    $("mkPin").value=draft.pin;
+    $("mkBlogTitle").value=draft.blogTitle;
+    $("mkBlog").value=draft.blog;
+    $("mkStatus").textContent="Saved draft loaded for editing; nothing has been published.";
+  });
+  async function copyMarketingDraft(id){
+    const text=$(id).value;
+    if(!text.trim()){$("mkStatus").textContent="Create or load a draft before copying.";return;}
+    try {
+      await navigator.clipboard.writeText(text);
+      $("mkStatus").textContent="Draft copied. Review it before posting; nothing was published.";
+    } catch(error) {
+      $(id).focus();
+      $(id).select();
+      $("mkStatus").textContent="Clipboard access is unavailable. The draft is selected so you can copy it manually.";
+    }
+  }
+  $("mkCopySocial").onclick=()=>copyMarketingDraft("mkSocial");
+  $("mkCopyBlog").onclick=()=>copyMarketingDraft("mkBlog");
+  renderMarketingHistory();
 
   // Directory, work, requests and reviews are plain local records; no network automation runs here.
   const modal=(id,show)=>$(id).classList.toggle("hidden",!show);
@@ -252,20 +391,12 @@
   let etsyArtwork=null;
   const styleField=document.createElement("label");
   styleField.className="field";
-  styleField.innerHTML='<span>Original anime illustration style</span><select id="esArtStyle"><option value="cel">Cinematic cel-shaded</option><option value="retro">Retro 90s animation</option><option value="manga">High-contrast manga ink</option><option value="fantasy">Luminous fantasy anime</option><option value="chibi">Expressive chibi</option></select>';
+  styleField.innerHTML='<span>Vintage artwork style</span><select id="esArtStyle"><option value="heritage">Heritage screen-print</option><option value="sunset">70s sunset</option><option value="varsity">Collegiate crest</option><option value="botanical">Botanical engraving</option></select>';
   $("esPrompt").parentElement.insertAdjacentElement("afterend",styleField);
-  $("esPrompt").placeholder="Describe an original character or scene, e.g. a moonlit fox spirit courier with teal hair, a wind-swept red scarf and glowing paper lanterns. Do not name existing anime characters or shows.";
-  $("esImageStatus").textContent="Connect your image Worker, then describe an original character or scene.";
-  $("esGenerate").textContent="Generate original anime artwork";
-  $("etsy").querySelector(":scope > .notice").textContent="Generate detailed, original anime-inspired artwork from a short prompt, then preview it on products and export a transparent PNG. Existing anime characters, series, logos, or copied artist styles are not supported.";
-  const imageServerSettings=document.createElement("div");
-  imageServerSettings.className="fields";
-  imageServerSettings.innerHTML='<label class="field full">Cloudflare image Worker URL<input id="esImageServerUrl" inputmode="url" placeholder="https://your-image-worker.workers.dev"></label><label class="field full">Worker admin token (kept in memory only)<input id="esImageServerToken" type="password" autocomplete="off"></label><div class="field full actions"><button class="btn" id="esImageServerSave">Save image connection</button><span id="esImageServerStatus" class="small" role="status" aria-live="polite"></span></div>';
-  styleField.insertAdjacentElement("afterend",imageServerSettings);
-  $("esGenerate").closest(".actions").nextElementSibling.textContent="Uses OpenAI through your Cloudflare Worker. The Worker reserves $5 per attempt against an $80/month cap (up to 16 attempts); failed attempts count. Actual provider billing can vary, so use a dedicated API project and set its own spending limit. Keep the OpenAI key in Cloudflare secrets only.";
-  let imageApiBase=(localStorage.getItem("empire-image-api-base")||"").replace(/\/+$/,""),imageApiToken="";
-  $("esImageServerUrl").value=imageApiBase;
-  $("esImageServerSave").onclick=()=>{let value=$("esImageServerUrl").value.trim();if(value&&!/^https:\/\//i.test(value)){ $("esImageServerStatus").textContent="Use your HTTPS Cloudflare Worker URL.";return;}try{const url=new URL(value);if(url.protocol!=="https:"||url.username||url.password)throw new Error("Use a valid HTTPS Worker URL.");imageApiBase=url.origin+url.pathname.replace(/\/+$/,"");localStorage.setItem("empire-image-api-base",imageApiBase);imageApiToken=$("esImageServerToken").value.trim();$("esImageServerUrl").value=imageApiBase;$("esImageServerStatus").textContent=imageApiToken?"Connection settings saved for this session.":"Worker URL saved. Enter the admin token to generate images."; }catch(error){$("esImageServerStatus").textContent=value?"Invalid Worker URL.":"Enter your Cloudflare Worker URL.";}}
+  $("esPrompt").placeholder="Describe the picture: a happy terrier with wildflowers, a retro coffee cup, a garden bouquet, or a mountain camping scene.";
+  $("esGenerate").textContent="Create vintage artwork";
+  $("etsy").querySelector(":scope > .notice").textContent="Describe an original retro illustration, choose a vintage style, and preview it on a shirt, sweatshirt, mug or tote. The free generator draws locally in this browser—no AI, image credits, server setup or prompt upload.";
+  $("esGenerate").closest(".actions").nextElementSibling.textContent="Free local generator: your description selects an illustrated subject and the style sets its palette. It creates original vector-like artwork, not an AI-generated photo.";
   const vintagePalettes={
     heritage:["#263e35","#f3e5c6","#bd593b","#dfa747","#52776a"],
     sunset:["#303449","#f6e5bd","#d75d42","#f0ad48","#477b79"],
@@ -382,7 +513,7 @@
   function loadEtsyArtwork(source,label){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>40000000){reject(new Error("Image dimensions are too large to edit safely."));return;}etsyArtwork=image;etsyRender();$("esImageStatus").textContent=`${label} loaded · ${image.naturalWidth} × ${image.naturalHeight} px.`;resolve();};image.onerror=()=>reject(new Error("The image could not be decoded."));image.src=source;});}
   $("esUpload").onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)){$("esImageStatus").textContent="Choose a PNG, JPEG or WebP image.";e.target.value="";return;}if(file.size>20*1024*1024){$("esImageStatus").textContent="Image is over 20 MB. Resize it before uploading.";e.target.value="";return;}const url=URL.createObjectURL(file);try{await loadEtsyArtwork(url,file.name);$("esImageStatus").textContent=`Loaded ${file.name} · ${etsyArtwork.naturalWidth} × ${etsyArtwork.naturalHeight} px. The original stays in this browser session.`;}catch(error){$("esImageStatus").textContent="Upload failed: "+error.message;}finally{URL.revokeObjectURL(url);e.target.value="";}};
   $("esClearImage").onclick=()=>{etsyArtwork=null;$("esImageStatus").textContent="Image removed. You can keep editing text or upload another image.";etsyRender();};
-  $("esGenerate").onclick=async()=>{const prompt=$("esPrompt").value.trim();if(prompt.length<8){$("esImageStatus").textContent="Describe your original character or scene in at least 8 characters.";return;}if(prompt.length>1000){$("esImageStatus").textContent="Keep the image description under 1,000 characters.";return;}if(!imageApiBase||!imageApiToken){$("esImageStatus").textContent="Connect your Cloudflare image Worker and enter its session token above before generating.";return;}const button=$("esGenerate");button.disabled=true;button.textContent="Creating image…";$("esImageStatus").textContent="Generating a high-quality original illustration. This uses paid API credits.";try{const product=$("esProd").value,response=await fetch(new URL("/api/images/generate",imageApiBase),{method:"POST",headers:{"content-type":"application/json","x-admin-token":imageApiToken},body:JSON.stringify({prompt,product,style:$("esArtStyle").value}),mode:"cors",credentials:"omit"});let data={};try{data=await response.json();}catch{}if(!response.ok)throw new Error(data.error||`Image server returned HTTP ${response.status}.`);if(typeof data.imageData!=="string"||data.imageData.length>28*1024*1024||!/^data:image\/png;base64,[a-z0-9+/=]+$/i.test(data.imageData))throw new Error("Image server did not return a valid PNG data URL.");await loadEtsyArtwork(data.imageData,"AI-generated original artwork");$("esAI").checked=true;etsyRender();$("esImageStatus").textContent=`Original anime-inspired artwork generated · ${etsyArtwork.naturalWidth} × ${etsyArtwork.naturalHeight} px.${Number.isFinite(data.remainingBudgetCents)?` Monthly generation reserve remaining: $${(data.remainingBudgetCents/100).toFixed(2)}.`:""} Check the print-resolution warning; order a sample before listing.`;}catch(error){$("esImageStatus").textContent="Image generation failed: "+error.message;}finally{button.disabled=false;button.textContent="Generate original anime artwork";}};
+  $("esGenerate").onclick=async()=>{const prompt=$("esPrompt").value.trim();if(prompt.length<4){$("esImageStatus").textContent="Describe an image idea in a few words first.";return;}const button=$("esGenerate");button.disabled=true;button.textContent="Drawing artwork…";try{const {canvas,theme}=createVintageArtwork(prompt,$("esArtStyle").value);await loadEtsyArtwork(canvas.toDataURL("image/png"),"Vintage "+theme+" artwork");$("esAI").checked=false;etsyRender();$("esImageStatus").textContent=`Original ${theme} artwork created locally · 2,400 × 2,880 px. Change the style or description and generate again; lettering remains editable below.`;}catch(error){$("esImageStatus").textContent="Could not create artwork: "+error.message;}finally{button.disabled=false;button.textContent="Create vintage artwork";}};
   $("esDownloadPrint").onclick=()=>{const product=$("esProd").value,spec=printSpecs[product],canvas=document.createElement("canvas");canvas.width=spec.width;canvas.height=spec.height;drawPrintArtwork(canvas.getContext("2d"),canvas.width,canvas.height);canvas.toBlob(blob=>{if(!blob){$("esImageStatus").textContent="Could not export the print PNG.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`etsy-${product.toLowerCase().replace(/\s+/g,"-")}-print.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},"image/png");};
   $("esDownloadMockup").onclick=()=>{$("esCanvas").toBlob(blob=>{if(!blob){$("esImageStatus").textContent="Could not export the mock-up PNG.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`etsy-${$("esProd").value.toLowerCase().replace(/\s+/g,"-")}-mockup.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},"image/png");};
   $("esUseProvider").onclick=()=>{const supplier=suppliers.find(s=>s.n===$("esProvider").value&&s.b!==null);if(!supplier){$("esEconomics").textContent="Choose a provider with an indicative estimate.";return;}$("esCost").value=(supplier.b+supplier.s).toFixed(2);$("esPart").value=supplier.n;etsyRender();};
