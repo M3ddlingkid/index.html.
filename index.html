@@ -250,13 +250,85 @@
   const cap=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
   const printSpecs={"T-Shirt":{width:4500,height:5400,inchesW:15,inchesH:18},"Sweatshirt":{width:4500,height:5400,inchesW:15,inchesH:18},"Mug":{width:2700,height:1125,inchesW:9,inchesH:3.75},"Tote Bag":{width:3600,height:4200,inchesW:12,inchesH:14}};
   let etsyArtwork=null;
+  const styleField=document.createElement("label");
+  styleField.className="field";
+  styleField.innerHTML='<span>Vintage artwork style</span><select id="esArtStyle"><option value="heritage">Heritage screen-print</option><option value="sunset">70s sunset</option><option value="varsity">Collegiate crest</option><option value="botanical">Botanical engraving</option></select>';
+  $("esPrompt").parentElement.insertAdjacentElement("afterend",styleField);
+  $("esPrompt").placeholder="Describe the picture: a happy terrier with wildflowers, a retro coffee cup, a garden bouquet, or a mountain camping scene.";
+  $("esGenerate").textContent="Create vintage artwork";
+  $("etsy").querySelector(":scope > .notice").textContent="Describe an original retro illustration, choose a vintage style, and preview it on a shirt, sweatshirt, mug or tote. The free generator draws locally in this browser—no AI, image credits, server setup or prompt upload.";
+  $("esGenerate").closest(".actions").nextElementSibling.textContent="Free local generator: your description selects an illustrated subject and the style sets its palette. It creates original vector-like artwork, not an AI-generated photo.";
+  const vintagePalettes={
+    heritage:["#263e35","#f3e5c6","#bd593b","#dfa747","#52776a"],
+    sunset:["#303449","#f6e5bd","#d75d42","#f0ad48","#477b79"],
+    varsity:["#24334b","#f5e8ca","#a83f3d","#d6a748","#4d6b68"],
+    botanical:["#30483c","#f1e8d2","#b65f49","#d3a34c","#5d8066"]
+  };
+  function createVintageArtwork(prompt,style){
+    const p=prompt.toLowerCase(),theme=/dog|puppy|terrier|hound|paw/.test(p)?"dog":
+      /cat|kitten/.test(p)?"cat":/coffee|cafe|café|espresso|latte|tea/.test(p)?"coffee":
+      /plant|botanical|flower|wildflower|rose|leaf|garden/.test(p)?"plant":
+      /cycl|bike|bicycle/.test(p)?"cycle":/gym|fitness|weight|lifting/.test(p)?"gym":
+      /game|gamer|gaming|arcade/.test(p)?"game":/mountain|camp|hike|outdoor|forest|trail|sunset/.test(p)?"mountain":"flower";
+    const [ink,paper,rust,gold,green]=vintagePalettes[style]||vintagePalettes.heritage;
+    const canvas=document.createElement("canvas");canvas.width=2400;canvas.height=2880;
+    const c=canvas.getContext("2d");c.clearRect(0,0,2400,2880);c.save();c.translate(1200,1440);c.scale(2.667,2.667);
+    c.fillStyle=paper;c.strokeStyle=ink;c.lineWidth=18;
+    c.beginPath();c.ellipse(0,0,410,500,0,0,Math.PI*2);c.fill();c.stroke();
+    c.save();c.beginPath();c.ellipse(0,0,378,468,0,0,Math.PI*2);c.clip();
+    c.globalAlpha=.26;c.strokeStyle=gold;c.lineWidth=12;
+    for(let i=-5;i<6;i++){c.beginPath();c.moveTo(i*90,-470);c.lineTo(i*145,450);c.stroke();}
+    c.globalAlpha=1;c.fillStyle=gold;c.beginPath();c.arc(0,-80,190,Math.PI,Math.PI*2);c.fill();
+    c.fillStyle=rust;for(let i=0;i<5;i++)c.fillRect(-170+i*20,-78+i*25,340-i*40,12);
+    c.restore();
+    c.lineCap="round";c.lineJoin="round";
+    if(theme==="dog"||theme==="cat"){
+      c.fillStyle=rust;c.beginPath();
+      if(theme==="cat"){c.moveTo(-165,-90);c.lineTo(-155,-280);c.lineTo(-40,-205);c.quadraticCurveTo(0,-225,40,-205);c.lineTo(155,-280);c.lineTo(165,-90);c.closePath();}
+      else c.ellipse(0,-75,180,165,0,0,Math.PI*2);
+      c.fill();c.strokeStyle=ink;c.lineWidth=16;c.stroke();
+      c.fillStyle=paper;c.beginPath();c.ellipse(-60,-35,48,37,0,0,Math.PI*2);c.ellipse(60,-35,48,37,0,0,Math.PI*2);c.fill();
+      c.fillStyle=ink;c.beginPath();c.arc(-58,-90,13,0,Math.PI*2);c.arc(58,-90,13,0,Math.PI*2);c.fill();
+      c.fillStyle=paper;c.beginPath();c.ellipse(0,10,75,53,0,0,Math.PI*2);c.fill();
+      c.fillStyle=ink;c.beginPath();c.moveTo(-25,-5);c.quadraticCurveTo(0,-30,25,-5);c.quadraticCurveTo(22,22,0,20);c.quadraticCurveTo(-22,22,-25,-5);c.fill();
+      c.strokeStyle=ink;c.lineWidth=10;c.beginPath();c.moveTo(0,20);c.lineTo(0,48);c.quadraticCurveTo(-28,75,-53,49);c.moveTo(0,48);c.quadraticCurveTo(28,75,53,49);c.stroke();
+      c.fillStyle=green;c.beginPath();c.moveTo(-110,120);c.quadraticCurveTo(0,168,110,120);c.lineTo(95,168);c.quadraticCurveTo(0,198,-95,168);c.closePath();c.fill();c.stroke();
+      c.fillStyle=gold;c.beginPath();c.arc(0,164,15,0,Math.PI*2);c.fill();
+    }else if(theme==="coffee"){
+      c.strokeStyle=ink;c.lineWidth=20;c.beginPath();c.moveTo(155,-90);c.bezierCurveTo(290,-110,285,80,150,85);c.stroke();
+      c.fillStyle=rust;c.beginPath();c.moveTo(-150,-120);c.lineTo(155,-120);c.lineTo(125,90);c.quadraticCurveTo(0,135,-125,90);c.closePath();c.fill();c.stroke();
+      c.strokeStyle=paper;c.lineWidth=15;c.beginPath();c.moveTo(-115,-80);c.quadraticCurveTo(0,-48,120,-80);c.stroke();
+      c.strokeStyle=green;c.lineWidth=13;for(const x of [-55,0,55]){c.beginPath();c.moveTo(x,-165);c.bezierCurveTo(x-30,-205,x+30,-245,x,-280);c.stroke();}
+      c.fillStyle=gold;c.beginPath();c.ellipse(0,112,170,28,0,0,Math.PI*2);c.fill();c.strokeStyle=ink;c.lineWidth=12;c.stroke();
+    }else if(theme==="plant"||theme==="flower"){
+      c.strokeStyle=ink;c.lineWidth=18;c.beginPath();c.moveTo(0,180);c.bezierCurveTo(10,45,-30,-60,0,-210);c.stroke();
+      for(const [x,y,flip] of [[-10,90,-1],[20,10,1],[-10,-80,-1],[5,-155,1]]){c.save();c.translate(x,y);c.scale(flip,1);c.fillStyle=green;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(15,-75,105,-90,115,-30);c.bezierCurveTo(85,20,35,20,0,0);c.fill();c.strokeStyle=ink;c.lineWidth=10;c.stroke();c.restore();}
+      if(theme==="flower"){for(let i=0;i<8;i++){const a=i*Math.PI/4;c.fillStyle=i%2?rust:gold;c.beginPath();c.ellipse(Math.cos(a)*75,-235+Math.sin(a)*75,40,68,a,0,Math.PI*2);c.fill();c.strokeStyle=ink;c.lineWidth=8;c.stroke();}c.fillStyle=rust;c.beginPath();c.arc(0,-235,43,0,Math.PI*2);c.fill();c.stroke();}
+      else{c.fillStyle=rust;c.beginPath();c.moveTo(-112,180);c.lineTo(112,180);c.lineTo(83,285);c.quadraticCurveTo(0,310,-83,285);c.closePath();c.fill();c.strokeStyle=ink;c.lineWidth=14;c.stroke();}
+    }else if(theme==="cycle"){
+      c.strokeStyle=ink;c.lineWidth=16;c.beginPath();c.arc(-160,90,95,0,Math.PI*2);c.arc(160,90,95,0,Math.PI*2);c.stroke();
+      c.strokeStyle=rust;c.lineWidth=24;c.beginPath();c.moveTo(-160,90);c.lineTo(-45,-95);c.lineTo(45,90);c.lineTo(-160,90);c.lineTo(0,90);c.lineTo(160,90);c.lineTo(45,-95);c.stroke();
+      c.strokeStyle=ink;c.lineWidth=17;c.beginPath();c.moveTo(-70,-95);c.lineTo(5,-95);c.moveTo(25,-110);c.lineTo(75,-110);c.stroke();
+    }else if(theme==="gym"){
+      c.strokeStyle=gold;c.lineWidth=42;c.beginPath();c.moveTo(-195,0);c.lineTo(195,0);c.stroke();c.fillStyle=rust;c.strokeStyle=ink;c.lineWidth=16;
+      for(const x of [-225,-165,165,225]){c.beginPath();c.roundRect(x-25,-120,50,240,15);c.fill();c.stroke();}
+    }else if(theme==="game"){
+      c.fillStyle=rust;c.strokeStyle=ink;c.lineWidth=18;c.beginPath();c.moveTo(-145,-80);c.quadraticCurveTo(0,-135,145,-80);c.quadraticCurveTo(225,-40,200,100);c.quadraticCurveTo(185,175,125,125);c.lineTo(65,70);c.lineTo(-65,70);c.lineTo(-125,125);c.quadraticCurveTo(-185,175,-200,100);c.quadraticCurveTo(-225,-40,-145,-80);c.closePath();c.fill();c.stroke();
+      c.strokeStyle=paper;c.lineWidth=19;c.beginPath();c.moveTo(-130,-10);c.lineTo(-60,-10);c.moveTo(-95,-45);c.lineTo(-95,25);c.stroke();c.fillStyle=gold;c.beginPath();c.arc(90,-25,18,0,Math.PI*2);c.arc(130,20,18,0,Math.PI*2);c.fill();
+    }else{
+      c.fillStyle=gold;c.beginPath();c.arc(0,-100,100,Math.PI,Math.PI*2);c.fill();c.fillStyle=green;c.beginPath();c.moveTo(-245,165);c.lineTo(-60,-115);c.lineTo(35,20);c.lineTo(110,-100);c.lineTo(255,165);c.closePath();c.fill();c.strokeStyle=ink;c.lineWidth=15;c.stroke();
+    }
+    c.strokeStyle=ink;c.lineWidth=15;c.beginPath();c.ellipse(0,0,350,430,0,0,Math.PI*2);c.stroke();
+    c.fillStyle=gold;for(const [x,y] of [[0,-410],[-330,0],[330,0],[0,410]]){c.beginPath();c.arc(x,y,13,0,Math.PI*2);c.fill();}
+    c.restore();return {canvas,theme};
+  }
   function currentNiche(){const custom=$("esCustom").value.trim().toLowerCase();return custom?[custom,custom+" fans",[custom],[cap(custom)+" Fan"]]:niches[$("esNiche").value];}
   function drawPrintArtwork(ctx,w,h){
     const product=$("esProd").value,spec=printSpecs[product],text=$("esTxt").value.trim(),scale=(Number($("esImageScale").value)||72)/100,centerY=(Number($("esImageY").value)||40)/100*h;
     ctx.clearRect(0,0,w,h);
     let imageBox=null;
     if(etsyArtwork){
-      const maxW=w*.84*scale,maxH=h*(text?.42:.68)*scale,fit=Math.min(maxW/etsyArtwork.naturalWidth,maxH/etsyArtwork.naturalHeight),iw=etsyArtwork.naturalWidth*fit,ih=etsyArtwork.naturalHeight*fit,cy=Math.max(ih/2,Math.min(h-ih/2,centerY));
+      const maxW=w*.84*scale,maxH=h*(text?.58:.78)*scale,fit=Math.min(maxW/etsyArtwork.naturalWidth,maxH/etsyArtwork.naturalHeight),iw=etsyArtwork.naturalWidth*fit,ih=etsyArtwork.naturalHeight*fit,cy=Math.max(ih/2,Math.min(h-ih/2,centerY));
       imageBox={x:(w-iw)/2,y:cy-ih/2,w:iw,h:ih};ctx.drawImage(etsyArtwork,imageBox.x,imageBox.y,imageBox.w,imageBox.h);
     }
     if(text){
@@ -302,7 +374,7 @@
   function loadEtsyArtwork(source,label){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>40000000){reject(new Error("Image dimensions are too large to edit safely."));return;}etsyArtwork=image;etsyRender();$("esImageStatus").textContent=`${label} loaded · ${image.naturalWidth} × ${image.naturalHeight} px.`;resolve();};image.onerror=()=>reject(new Error("The image could not be decoded."));image.src=source;});}
   $("esUpload").onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)){$("esImageStatus").textContent="Choose a PNG, JPEG or WebP image.";e.target.value="";return;}if(file.size>20*1024*1024){$("esImageStatus").textContent="Image is over 20 MB. Resize it before uploading.";e.target.value="";return;}const url=URL.createObjectURL(file);try{await loadEtsyArtwork(url,file.name);$("esImageStatus").textContent=`Loaded ${file.name} · ${etsyArtwork.naturalWidth} × ${etsyArtwork.naturalHeight} px. The original stays in this browser session.`;}catch(error){$("esImageStatus").textContent="Upload failed: "+error.message;}finally{URL.revokeObjectURL(url);e.target.value="";}};
   $("esClearImage").onclick=()=>{etsyArtwork=null;$("esImageStatus").textContent="Image removed. You can keep editing text or upload another image.";etsyRender();};
-  $("esGenerate").onclick=async()=>{const prompt=$("esPrompt").value.trim();if(prompt.length<8){$("esImageStatus").textContent="Describe the artwork in at least 8 characters first.";return;}if(prompt.length>1000){$("esImageStatus").textContent="Keep the image description under 1,000 characters.";return;}if(!apiBase){$("esImageStatus").textContent="No server is configured. Open Money → Real ledger, add your HTTPS server URL and session token, then save and test the connection.";return;}const button=$("esGenerate");button.disabled=true;button.textContent="Generating…";$("esImageStatus").textContent="Sending this prompt to your configured server. Generation may incur server-side charges.";try{const product=$("esProd").value,response=await apiRequest("/api/images/generate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt,product,output:{format:"png",width:2048,height:product==="Mug"?1024:2048,transparentBackground:true},guidance:"Create original standalone print artwork, not a product mock-up. No brand names, logos, existing characters, or copied artist styles. Leave lettering to the separate editable text control."})});if(!response.ok)throw new Error("Image server returned HTTP "+response.status+".");const data=await response.json();if(typeof data.imageData!=="string"||data.imageData.length>28*1024*1024||!/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(data.imageData))throw new Error("Server response must contain imageData as a PNG, JPEG or WebP data URL under 28 MB.");await loadEtsyArtwork(data.imageData,"Generated artwork");$("esAI").checked=true;etsyRender();$("esImageStatus").textContent=`Generated artwork loaded · ${etsyArtwork.naturalWidth} × ${etsyArtwork.naturalHeight} px.${data.revisedPrompt?` Server prompt: ${String(data.revisedPrompt).slice(0,500)}`:""} Check the print-resolution warning before ordering a sample.`;}catch(error){$("esImageStatus").textContent="Image generation failed: "+error.message;}finally{button.disabled=false;button.textContent="Generate image with my server";}};
+  $("esGenerate").onclick=async()=>{const prompt=$("esPrompt").value.trim();if(prompt.length<4){$("esImageStatus").textContent="Describe an image idea in a few words first.";return;}const button=$("esGenerate");button.disabled=true;button.textContent="Drawing artwork…";try{const {canvas,theme}=createVintageArtwork(prompt,$("esArtStyle").value);await loadEtsyArtwork(canvas.toDataURL("image/png"),"Vintage "+theme+" artwork");$("esAI").checked=false;etsyRender();$("esImageStatus").textContent=`Original ${theme} artwork created locally · 2,400 × 2,880 px. Change the style or description and generate again; lettering remains editable below.`;}catch(error){$("esImageStatus").textContent="Could not create artwork: "+error.message;}finally{button.disabled=false;button.textContent="Create vintage artwork";}};
   $("esDownloadPrint").onclick=()=>{const product=$("esProd").value,spec=printSpecs[product],canvas=document.createElement("canvas");canvas.width=spec.width;canvas.height=spec.height;drawPrintArtwork(canvas.getContext("2d"),canvas.width,canvas.height);canvas.toBlob(blob=>{if(!blob){$("esImageStatus").textContent="Could not export the print PNG.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`etsy-${product.toLowerCase().replace(/\s+/g,"-")}-print.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},"image/png");};
   $("esDownloadMockup").onclick=()=>{$("esCanvas").toBlob(blob=>{if(!blob){$("esImageStatus").textContent="Could not export the mock-up PNG.";return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`etsy-${$("esProd").value.toLowerCase().replace(/\s+/g,"-")}-mockup.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},"image/png");};
   $("esUseProvider").onclick=()=>{const supplier=suppliers.find(s=>s.n===$("esProvider").value&&s.b!==null);if(!supplier){$("esEconomics").textContent="Choose a provider with an indicative estimate.";return;}$("esCost").value=(supplier.b+supplier.s).toFixed(2);$("esPart").value=supplier.n;etsyRender();};
